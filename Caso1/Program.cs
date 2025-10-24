@@ -1,92 +1,118 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-public class ControlVersiones
-{
-    private Stack<string> acciones;
-
-    //Declaracion de la pila
-    public ControlVersiones()
-    {    //inicializacion de la pila
-        acciones = new Stack<string>();
-    }
-
-    public void RegistrarAccion(string descripcion)
-    {
-        acciones.Push(descripcion);
-        Console.WriteLine($"\n Acción registrada (PUSH): '{descripcion}'");
-    }
-
-    public string DeshacerUltimaAccion()
-    {
-        if (acciones.Count > 0)
-        {
-            string accionDeshecha = acciones.Pop();
-            return $"Acción deshecha (POP): '{accionDeshecha}'";
-        }
-        else
-        {
-            return "No hay acciones para deshacer.";
-        }
-    }
-
-    public string VerUltimaAccion()
-    {
-        if (acciones.Count > 0)
-            return $"Última acción registrada (PEEK): '{acciones.Peek()}'";
-        else
-            return "No hay acciones registradas.";
-    }
-
-    public void MostrarHistorial()
-    {
-        Console.WriteLine("\n--- Historial Actual de Acciones (Cima a Base) ---");
-        if (acciones.Count == 0)
-        {
-            Console.WriteLine("El historial está vacío.");
-            return;
-        }
-
-        foreach (var accion in acciones)
-        {
-            Console.WriteLine($"- {accion}");
-        }
-        Console.WriteLine("--------------------------------------------------");
-    }
-}
 
 class Program
 {
-    static void Main(string[] args)
+
+    static void Main()
     {
-        Console.WriteLine("--- CASO DE ESTUDIO 1: PILAS – CONTROL DE OPERACIONES ---\n");
+        Stack<string> acciones = new Stack<string>();
+        int opcion;
 
-        ControlVersiones sistema = new ControlVersiones();
+        do
+        {
+            MostrarMenu();
+            opcion = LeerOpcion();
 
-        // 1. Registrar Acciones (PUSH)
-        sistema.RegistrarAccion("Agregar función de Login");
-        sistema.RegistrarAccion("Eliminar clase obsoleta 'LegacyCode'");
-        sistema.RegistrarAccion("Modificar variable global 'MAX_SIZE'");
+            switch (opcion)
+            {
+                case 1:
+                    AgregarAccion(acciones);
+                    break;
+                case 2:
+                    VerUltimaAccion(acciones);
+                    break;
+                case 3:
+                    DeshacerUltimaAccion(acciones);
+                    break;
+                case 4:
+                    MostrarHistorial(acciones);
+break;
+                case 5:
+                    Console.WriteLine("Saliendo...");
+                    break;
+                default:
+                    Console.WriteLine("Opción no válida. Intenta de nuevo.");
+                    break;
+            }
 
-        // Visualizar el historial
-        sistema.MostrarHistorial();
+            if (opcion != 5)
+            {
+                Console.WriteLine("\nPresiona cualquier tecla para continuar...");
+                Console.ReadKey();
+            }
 
-        // 2. Visualizar la última acción (PEEK)
-        Console.WriteLine("\n" + sistema.VerUltimaAccion());
-
-        // 3. Deshacer la última acción (POP)
-        Console.WriteLine("\n" + sistema.DeshacerUltimaAccion());
-
-        // Visualizar el nuevo estado
-        sistema.MostrarHistorial();
-
-        // 4. Intentar deshacer una acción más
-        Console.WriteLine("\n" + sistema.DeshacerUltimaAccion());
-
-        Console.WriteLine("\nPresiona cualquier tecla para finalizar...");
-        Console.ReadKey();
+        } while (opcion != 5);
     }
+
+
+    static void MostrarMenu()
+    {
+        Console.Clear();
+        Console.WriteLine("=== Sistema de Control de Versiones (simulado) ===");
+        Console.WriteLine("1) Agregar una nueva acción");
+        Console.WriteLine("2) Ver la última acción");
+        Console.WriteLine("3) Deshacer la última acción (Undo)");
+        Console.WriteLine("4) Mostrar historial");
+        Console.WriteLine("5) Salir");
+        Console.Write("Elige una opción: ");
+    }
+
+    static int LeerOpcion()
+    {
+        if (int.TryParse(Console.ReadLine(), out int op))
+            return op;
+        return 0; 
+    }
+
+
+    static void AgregarAccion(Stack<string> acciones)
+    {
+        Console.Write("Escribe la acción (ej.: 'Agregar función'): ");
+        string texto = Console.ReadLine();
+
+        if (string.IsNullOrWhiteSpace(texto))
+        {
+            Console.WriteLine("No puedes dejar la acción vacía.");
+            return;
+        }
+
+        acciones.Push(texto.Trim());
+        Console.WriteLine("Acción agregada.");
+    }
+
+ static void VerUltimaAccion(Stack<string> acciones)
+    {
+        if (acciones.Count == 0)
+        {
+            Console.WriteLine("No hay acciones registradas.");
+            return;
+        }
+
+        Console.WriteLine($"Última acción: {acciones.Peek()}");
+    }
+
+    static void DeshacerUltimaAccion(Stack<string> acciones)
+    {
+        if (acciones.Count == 0)
+        {
+            Console.WriteLine("No hay acciones para deshacer.");
+            return;
+        }
+
+        string deshecha = acciones.Pop();
+        Console.WriteLine($"Se deshizo: {deshecha}");
+    }
+ static void MostrarHistorial(Stack<string> acciones)
+    {
+        if (acciones.Count == 0)
+        {
+            Console.WriteLine("No hay acciones en el historial.");
+            return;
+        }
+
+        Console.WriteLine("Historial (de más reciente a más antigua):");
+        foreach (var a in acciones)
+            Console.WriteLine($"- {a}");
+    }
 }
